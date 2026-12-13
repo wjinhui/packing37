@@ -2,13 +2,23 @@
 
 Can removing one disk from the outer ring make room for an extra disk inside? Even if the interior disks can share the missing disk's angular allowance wherever they like, the answer is no.
 
-[**Read the illustrated guide**](https://github.com/wjinhui/packing37/releases/download/v1/companion.pdf) · [Research paper](https://github.com/wjinhui/packing37/releases/download/v1/packing37.pdf) · [Verification archive](https://github.com/wjinhui/packing37/releases/download/v1/packing37-v1.zip) · [Release and checksums](https://github.com/wjinhui/packing37/releases/tag/v1)
+[**Read the illustrated guide**](https://github.com/wjinhui/packing37/releases/download/v1.1/companion.pdf) · [Research paper](https://github.com/wjinhui/packing37/releases/download/v1.1/packing37.pdf) · [Verification archive](https://github.com/wjinhui/packing37/releases/download/v1/packing37-v1.zip) · [Release and checksums](https://github.com/wjinhui/packing37/releases/tag/v1.1)
 
 For 37 disks of radius one with disjoint interiors, the smallest containing disk has radius
 
 $$R=1+\csc(\pi/18)=6.7587704831\ldots.$$
 
-The construction is due to Lubachevsky and Graham. The paper gives a computer-assisted lower bound for arbitrary packings. It does not claim uniqueness. These are unsigned research drafts, not a peer-reviewed publication. AI systems were used in proof discovery, implementation, formalization and writing.
+The construction is due to Lubachevsky and Graham. The paper gives a computer-assisted lower bound for arbitrary packings. It does not claim uniqueness. These are unsigned research drafts, not a peer-reviewed publication.
+
+## Provenance
+
+The human contributor chose the 37-disk problem, asked for a proof or counterexample, requested formalization and publication drafts, and identified the need for a more accessible explanation. The mathematical and expository work was primarily AI-generated. The following attribution is based on the model identifiers and work recorded in Claude Code sessions.
+
+- **GPT-6.3 Astra** developed the global lower-bound argument, including the weighted angular search, implemented the C++17 checker, and wrote the research manuscript and illustrated companion.
+- **GPT-6.2 Sol** investigated prior work and alternative geometric approaches, checked the reduction and search logic, and completed the Lean 4 formalization, including the proof that pruning preserves coverage.
+- **Additional AI check:** a separate GPT-6.2 Sol session reimplemented the finite calculations from the English draft, reproducing the four empty-prefix lengths and the terminal comparisons for all 98 anchor/offset cases. This separate implementation is not the C++ checker distributed here.
+
+These checks are not human peer review. No claim of human verification or of a particular level of human understanding is made here.
 
 ## Three ways to read the result
 

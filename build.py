@@ -127,6 +127,8 @@ def worksheet(tex, url, checksum):
 - MSC2020: `52C15`
 - Tags: circle packing, discrete geometry, computer-assisted proof, Lean
 - Text origin: primarily AI-generated
+- Model identifiers: GPT-6.3 Astra; GPT-6.2 Sol
+- Agent interface: Claude Code
 
 ## Abstract
 
@@ -151,8 +153,8 @@ Lean 4.36.0 proof of the exact optimal radius for 37 equal disks in a circular c
 
 ## 由投稿人据实补全
 
-- ORCID、贡献者及引文顺序；论文署名应一致。工具名与版本照实际使用记录填写。
-- Human understanding: `all` / `some` / `none`。若选 `some`，在上述来源说明中具体补上人工已核读并理解的部分和范围。
+- ORCID、贡献者及引文顺序；论文署名应一致。核对上方模型标识；Claude Code 是运行环境，不是模型名称。
+- Human understanding: `all` / `some` / `none`。按实际核读的论文内容选择；阅读导读不等于核读完整证明。若选 `some`，在上述来源说明中具体补上人工已核读并理解的部分和范围。
 - 论文许可、权利和各项确认。普通归档链接放在 Comments，非指定平台无需填 Formalizations。
 - 核对复验包 SHA-256：`{checksum}`。
 """.encode()
