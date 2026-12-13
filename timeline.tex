@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=.96cm,y=.82cm,draw=ink,text=ink,font=\small,>=stealth]
+  \draw[->] (-.25,0) -- (10.55,0) node[right] {angle};
+  \draw[->] (-.25,-1.6) -- (10.55,-1.6) node[right] {time};
+  \foreach \x/\l/\r/\a in {0/0/1/i,3/4/5.6/h,6.2/8.8/10/j} {
+    \draw[sea!70,densely dotted] (\x,0) -- (\l,-1.6) (\x,0) -- (\r,-1.6);
+    \fill[sea!25] (\l,-1.76) rectangle (\r,-1.44);
+    \draw[sea,line width=.6pt] (\l,-1.44) -- (\l,-1.76) -- (\r,-1.76) -- (\r,-1.44) -- cycle;
+    \fill[ink] (\x,0) circle[radius=1.25pt] node[above] {$\theta_{\a}$};
+    \fill[ink] ({(\l+\r)/2},-1.6) circle[radius=1.25pt] node[below=3pt] {$t_{\a}$};
+    \node[above=4pt] at ({(\l+\r)/2},-1.6) {$q_{\a}$};
+  }
+\end{tikzpicture}

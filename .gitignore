@@ -1,0 +1,8 @@
+/dist/
+.lake/
+__pycache__/
+*.aux
+*.log
+*.out
+*.pdf
+*.zip

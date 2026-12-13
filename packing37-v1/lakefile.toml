@@ -1,0 +1,20 @@
+name = "packing37"
+version = "0.1.0"
+defaultTargets = ["Packing37"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Packing37"
+
+[[lean_lib]]
+name = "Packing37Native"
+roots = [
+  "Packing37.Recurrence", "Packing37.FrontierPrune", "Packing37.FrontierStep",
+  "Packing37.Frontier", "Packing37.SearchCore", "Packing37.GapCore", "Packing37.GridCore",
+  "Packing37.GridTableCore", "Packing37.CaseData", "Packing37.CheckCore"
+]
+precompileLibrary = true

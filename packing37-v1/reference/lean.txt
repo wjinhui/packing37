@@ -1,0 +1,44 @@
+Packing37.closed_unit_disks37_iff (R : ℝ) :
+  (∃ p,
+      (∀ (i : Fin 37), Metric.closedBall (p i) 1 ⊆ Metric.closedBall 0 R) ∧
+        ∀ (i j : Fin 37), i ≠ j → Disjoint (Metric.ball (p i) 1) (Metric.ball (p j) 1)) ↔
+    1 + (Real.sin (Real.pi / 18))⁻¹ ≤ R
+Packing37.packing37_outer_card {p : Fin 37 → ℂ} (hp : Packing37.Separated p)
+  (hB : ∀ (i : Fin 37), ‖p i‖ ≤ Packing37.B) : (Packing37.outerIndices p).card = 18
+def Packing37.B : ℝ :=
+1 / (2 * Real.sin (Real.pi / 18))
+def Packing37.C : ℝ :=
+Packing37.B - 1 / Packing37.B
+def Packing37.Separated : {n : ℕ} → (Fin n → ℂ) → Prop :=
+fun {n} p => ∀ (i j : Fin n), i ≠ j → 1 ≤ ‖p i - p j‖
+def Packing37.outerIndices : {n : ℕ} → (Fin n → ℂ) → Finset (Fin n) :=
+fun {n} p => {i | Packing37.C ≤ ‖p i‖}
+Packing37.no_packing37_inside_B_of_checks (checks : Packing37.Fixed.ChecksValid) {p : Fin 37 → ℂ}
+  (hp : Packing37.Separated p) (hB : ∀ (i : Fin 37), ‖p i‖ < Packing37.B) : False
+'Packing37.exists_packing_at_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Packing37.packing37_outer_card_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Packing37.no_packing37_inside_B_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Packing37.closed_unit_disks37_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Packing37.Fixed.anchorTests_first._native.decide.ax_1_1,
+ Packing37.Fixed.anchorTests_last._native.decide.ax_1_1,
+ Packing37.Fixed.anchorTests_middle._native.decide.ax_1_1,
+ Packing37.Fixed.cycle0_true._native.decide.ax_1_1,
+ Packing37.Fixed.cycle1_true._native.decide.ax_1_1,
+ Packing37.Fixed.cycle2_true._native.decide.ax_1_1,
+ Packing37.Fixed.cycle3_true._native.decide.ax_1_1,
+ Packing37.Fixed.chargedAnnulus_gap._native.decide.ax_1_1✝,
+ Packing37.Fixed.upperAnnulus_true._native.decide.ax_1_1✝]
+'Packing37.packing37_outer_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ Packing37.Fixed.anchorTests_first._native.decide.ax_1_1,
+ Packing37.Fixed.anchorTests_last._native.decide.ax_1_1,
+ Packing37.Fixed.anchorTests_middle._native.decide.ax_1_1,
+ Packing37.Fixed.cycle0_true._native.decide.ax_1_1,
+ Packing37.Fixed.cycle1_true._native.decide.ax_1_1,
+ Packing37.Fixed.cycle2_true._native.decide.ax_1_1,
+ Packing37.Fixed.cycle3_true._native.decide.ax_1_1,
+ Packing37.Fixed.chargedAnnulus_gap._native.decide.ax_1_1✝,
+ Packing37.Fixed.upperAnnulus_true._native.decide.ax_1_1✝]

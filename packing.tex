@@ -1,0 +1,18 @@
+\begin{tikzpicture}[scale=0.99,draw=ink,line width=.38pt]
+  \pgfmathsetmacro{\wall}{1+2*cos(20)}
+  \draw[line width=.75pt] (0,0) circle[radius={\wall+0.5}];
+  \foreach \j in {0,...,17} {
+    \draw[fill=sea!22] (20*\j:\wall) circle[radius=.5];
+  }
+  \foreach \j in {0,...,5} {
+    \draw[fill=sand!21] (60*\j:1) circle[radius=.5];
+    \draw[fill=sand!21] (60*\j+10:{2*cos(10)}) circle[radius=.5];
+    \draw[fill=sand!21] (60*\j+40:{2*cos(20)}) circle[radius=.5];
+  }
+  \draw[fill=sand!21] (0,0) circle[radius=.5];
+  \foreach \pos/\lab in {{0:0}/O,{0:1}/A,{10:{2*cos(10)}}/D,
+                           {40:{2*cos(20)}}/E,{20:\wall}/{Bq}} {
+    \fill[ink] (\pos) circle[radius=1pt];
+    \node[below=1pt,inner sep=1pt,font=\small,text=ink] at (\pos) {$\lab$};
+  }
+\end{tikzpicture}

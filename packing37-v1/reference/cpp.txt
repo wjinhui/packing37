@@ -1,0 +1,35 @@
+upper annulus weighted separation 29409
+cycle 300000 bins=63 empty at 40
+cycle 200000 bins=54 empty at 69
+cycle 150000 bins=54 empty at 103
+cycle 850000 bins=73 empty at 117
+anchor 1152000:1176000 bins=63 slack=1476
+anchor 1176000:1200000 bins=62 slack=2640
+anchor 1200000:1224000 bins=61 slack=2673
+anchor 1224000:1248000 bins=60 slack=3251
+anchor 1248000:1272000 bins=60 slack=4062
+anchor 1272000:1296000 bins=59 slack=3166
+anchor 1296000:1320000 bins=58 slack=2272
+anchor 1320000:1344000 bins=58 slack=1300
+anchor 1344000:1368000 bins=57 slack=239
+anchor 1368000:1392000 bins=65 slack=222
+anchor 1392000:1416000 bins=55 slack=236
+anchor 1416000:1440000 bins=55 slack=908
+anchor 1440000:1464000 bins=54 slack=2091
+anchor 1464000:1488000 bins=53 slack=2613
+anchor 1488000:1512000 bins=53 slack=3590
+anchor 1512000:1536000 bins=52 slack=3984
+anchor 1536000:1560000 bins=51 slack=4763
+anchor 1560000:1584000 bins=51 slack=5045
+anchor 1584000:1608000 bins=50 slack=4966
+anchor 1608000:1628000 bins=56 slack=4933
+anchor 1628000:1648000 bins=55 slack=5047
+anchor 1648000:1668000 bins=55 slack=4394
+anchor 1668000:1688000 bins=54 slack=3398
+anchor 1688000:1708000 bins=53 slack=2599
+anchor 1708000:1728000 bins=53 slack=1151
+anchor 1728000:1748000 bins=52 slack=74
+anchor 1748000:1768000 bins=51 slack=101
+anchor 1768000:1788000 bins=51 slack=508
+anchor 1788000:1800000 bins=50 slack=1084
+Verified: 37 centers require at least 18 in the outer shell.

@@ -1,0 +1,222 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,tikz}
+\usepackage[margin=28mm,top=25mm,bottom=26mm]{geometry}
+\definecolor{ink}{HTML}{172F43}
+\definecolor{sea}{HTML}{147D83}
+\definecolor{sand}{HTML}{D69438}
+\usepackage[colorlinks,urlcolor=sea,linkcolor=sea,pdftitle={What is one missing disk worth?}]{hyperref}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt plus 1pt}
+\raggedbottom\color{ink}
+\newcommand{\paper}{\href{https://github.com/wjinhui/packing37/releases/download/v1/packing37.pdf}{the research paper}}
+\newcommand{\topic}[2]{\clearpage\noindent{\color{sea}\sffamily\small 37 DISKS\quad /\quad #1}\par\section*{#2}}
+\newcommand{\question}[1]{\par\medskip{\large\itshape\color{sea}#1\par}\smallskip}
+\begin{document}
+{\color{sea}\sffamily AN ILLUSTRATED COMPANION\quad /\quad DISCRETE GEOMETRY}\par\bigskip
+{\Huge\bfseries What is one missing disk worth?\par}
+{\large Why the curved hexagon is optimal for 37 equal disks\par}
+\begin{center}\input{packing}\end{center}
+Count the blue disks. There are eighteen, each touching its two blue neighbors and the wall. The nineteen gold disks inside look just as carefully arranged. Now take away one blue disk.
+
+\question{Can we rearrange everything and fit twenty gold disks inside instead?}
+
+A local experiment would miss the point. We must let the hole move, let all the other disks move, even let the pattern lose every trace of symmetry. And we must consider taking away two blue disks, or three, or all eighteen.
+
+We will give the missing disk a curious advantage: the space it leaves may be split among the gold disks \emph{wherever they are}. Even that is not enough. The trick is to measure the gift in degrees.
+
+The picture is the curved hexagonal packing of Lubachevsky and Graham. For disks of radius one, the smallest possible wall radius is
+\[1+\csc 10^\circ=6.7587704831\ldots.\]
+This guide explains the lower bound. It follows the obstacles in the argument, not the chronology of discovery. The precise finite checks are in \paper. No knowledge of Lean or programming is needed here.
+
+\topic{01\quad THE GEOMETRY}{Where does the outside end?}
+Halve all lengths. Two centers must now be at least one unit apart. The wall is half a unit beyond the largest allowed center radius. In the picture two neighboring blue centers subtend $20^\circ$, so their distance is $2B\sin10^\circ=1$. Thus
+\[B=2.879385\ldots,\qquad \text{wall radius in the original units}=2B+1.\]
+The picture gives an upper bound; the first section of \paper\ checks the distances. To beat it we would need 37 centers \emph{all strictly inside} radius $B$.
+
+\question{Which centers in an arbitrary packing should we paint blue?}
+
+Try moving a point $ru$ along its unit direction $u$ to $Bu$. A neighbor $y$ already farther out might seem to block it. We need only compare the two endpoints of the move; this is not a puzzle about sliding physical disks.
+
+The change in squared distance to $y$ is $(B-r)(B+r-2u\cdot y)$. The old distance was at least one, so $2r u\cdot y\le r^2+|y|^2-1$. Substitution gives
+\[|Bu-y|^2-|ru-y|^2\ \ge\ \frac{B-r}{r}\big(Br-|y|^2+1\big).\]
+Even the worst permitted value $|y|=B$ is harmless if $Br\ge B^2-1$. That tells us where to draw the line:
+\[\underbrace{0\le r<C}_{\text{gold}}\qquad
+\underbrace{C\le r\le B}_{\text{blue}},\qquad C=B-1/B=2.532088\ldots.\]
+Project the blue points one at a time. On the outer circle each consecutive pair needs at least $20^\circ$, so there are at most eighteen. If all points started strictly inside, the first move of each blue pair strictly increased its distance. Eighteen such gaps would add up to more than $360^\circ$.
+
+That is the whole reason to count colors. Proving that there must be \emph{at least} eighteen blue points will rule out every smaller wall. We need not classify the arrangements that fit at equality.
+
+\smallskip\hrule\smallskip
+\textit{A useful distinction.} The colors come from a radius test, not from a guess about which disks touch. Only the projected blue points are asserted to form a regular polygon when there are eighteen.
+
+\topic{02\quad THE FIRST RELAXATION}{How to throw away the outer ring}
+Look at the direction of a blue point. Reserve $10^\circ$ on each side. These arcs on the circle of directions have disjoint interiors. If there are seventeen blue points, exactly $20^\circ$ remains, possibly in many pieces.
+
+A gold point at radius $r$ must stay some angle away from a blue point. Call the minimum angle $g(B,r)$. Whenever the two radii and a segment of length one form a triangle, the cosine rule gives
+\[g(s,r)=\arccos\frac{s^2+r^2-1}{2sr}.\]
+If the radii differ by at least one, the required angle is zero. If they sum to less than one, the two points cannot coexist.
+
+In the opening picture, $D$ has radius $2\cos10^\circ=1.969615\ldots$ and sits exactly halfway between blue directions. It needs $10^\circ$ from each neighbor, all of it already accounted for. Move it outward and it needs more.
+\begin{center}\input{arcs}\end{center}
+Suppose, for example, it needs $16^\circ$. The extra $6^\circ$ on each side means a $12^\circ$ arc, or $0.6$ of a missing blue disk. Call that fraction its \emph{charge} $f(r)$. In general subtract ten degrees, divide by ten, and clip to $[0,1]$. The proof rounds $B$ up to $b=2.879390$ in this calculation and charges nothing below $s_0=1.969620$. Both choices err in favor of the packing.
+
+\question{Could two gold points spend the same piece of the gift?}
+
+No. Both would have to be charged, so both radii lie between $s_0$ and $c=2.532100$, just above $C$. Even the closest possible directions in this band are over $21^\circ$ apart. Each arc has half-width at most $10^\circ$. We will see how to check a whole band at once on the next page.
+
+With $m$ blue points and $K=37-m$ gold ones, disjointness now gives
+\[20m+20\sum_i f(r_i)\le360,\qquad\boxed{\sum_i f(r_i)\le K-19.}\]
+Keep this inequality and $r_i\le c$. Forget the blue points. We no longer ask whether the leftover arcs are in the right places, only whether their total length suffices. A contradiction under these easier rules is enough.
+
+\topic{03\quad A SMALLER PROBLEM}{Thirteen points and a very close call}
+Before trying all twenty gold points, try putting thirteen of them in the band $1.8\le r\le c$, with one unit of charge to share. Their average gap must be $360^\circ/13$, about $27.69^\circ$. Some pairs can get closer than that. How expensive are those pairs?
+
+Give one unit of charge a price of $22.3^\circ$. For two consecutive points, count the angle they need, plus half the price of each endpoint. The key numerical fact about this particular band is
+\[g(r,s)+22.3\,\frac{f(r)+f(s)}2\ \ge\ 29.409\quad\text{(degrees)}.\]
+Each point belongs to two consecutive pairs. Its two half payments add up to one full payment. Sum around the circle:
+\begin{align*}
+\text{needed}&\ \ge\ 13\cdot29.409=382.317^\circ,\\
+\text{available}&\ \le\ 360+22.3\cdot1=382.300^\circ.
+\end{align*}
+The thirteen points miss by $0.017^\circ$. Even if we give a fourteenth point another whole unit of charge, it adds at least $29.409^\circ$ to the bill and only $22.3^\circ$ to the allowance. The deficit grows.
+
+\question{What certifies the number $29.409$?}
+
+Fix an angle $\theta$. Squared distance is $r^2+s^2-2rs\cos\theta$. Hold $s$ fixed and this is a convex quadratic in $r$; its maximum on an interval occurs at an endpoint. Now do the same for $s$. If any pair in a rectangle of radii works at this angle, one of its four corners works too.
+
+So split the band into short intervals. On each rectangle, take a lower bound on $g$ from the four corners and a lower bound on each charge from its left endpoint. Add the bounds \emph{before} taking the minimum over rectangles. Otherwise we might combine a cheap angle far out with a cheap charge far in. Appendix A of \paper\ specifies the subdivisions and rounds the bounds down using integers.
+
+The price is a choice, not a geometric constant. Too low, and close pairs are cheap. Too high, and we give the packing a large allowance. Any price that proves the strict inequality will do. We will use different prices for different questions.
+
+\topic{04\quad A FAILED SHORTCUT}{Why the last point is not enough}
+Could we repeat the thirteen-point argument on the entire disk? Consider three consecutive radii: $1,2,1$. Each neighboring pair can lie on one ray. But the first and third points lie on the unit circle. A unit chord there demands $60^\circ$.
+\begin{center}
+\begin{tikzpicture}[scale=1.3,draw=ink,text=ink,font=\small]
+\foreach \x/\lab in {0/{the first pair},3.6/{the second pair},7.2/{all three}}{
+\begin{scope}[shift={(\x,0)}]
+
+\draw[ink!35] (1,0) arc(0:90:1);\draw[ink!45] (0,0)--(2.2,0);
+\fill (0,0) circle(1pt);\fill[sea] (2,0) circle(2pt) node[below]{$2$};
+\node at (1,-.68){\lab};
+\end{scope}}
+\foreach \x in {0,3.6,7.2}{\fill[sand] (\x+1,0) circle(2pt) node[below,ink]{$1$};}
+\begin{scope}[shift={(7.2,0)}]\draw (1,0)--(60:1)--(0,0);\draw[sea] (.44,0) arc(0:60:.44);\node at (30:.67){\scriptsize $60^\circ$};\fill[sand] (60:1) circle(2pt) node[above,ink]{$1$};\end{scope}
+\end{tikzpicture}
+\end{center}
+Adding the best adjacent bounds can therefore lose an entire sixth of a turn in just three points. The middle point still has to pay its charge. We need to remember \emph{both} that payment and the long jump over it.
+
+\question{How do we add fees when we skip over a point?}
+
+Imagine cutting the circle of directions at every point and inserting a strip of length $q_i=P f(r_i)$ there. Put a mark in the middle of each strip. Read the stretched circle as a clock that runs for $T=360+\sum q_i$ degrees per turn.
+\begin{center}\input{timeline}\end{center}
+From mark $i$ to mark $j$ we cross half of each endpoint strip, every intervening strip, and the original angle. Consequently
+\[t_j-t_i\ \ge\ g(r_i,r_j)+\tfrac12(q_i+q_j)+\sum_{i<h<j}q_h.\]
+For $1,2,1$ the direct jump thus costs at least $60^\circ+q_{\rm middle}$. Passing through both short jumps separately could certify only $q_{\rm middle}$. We may use whichever bound is stronger.
+
+We have gained a way to compare any two marks. Have we also committed ourselves to remembering every previous mark?
+
+\topic{05\quad THE SEARCH}{One number per possible next radius}
+Suppose radii could only be one or two. Keep two entries on a card:
+\begin{center}\begin{tabular}{ll}\toprule
+Entry & What we have proved so far\\\midrule
+$v_1$ & A future point of radius one cannot come before this time.\\
+$v_2$ & The same for radius two.\\\bottomrule\end{tabular}\end{center}
+Start with a point of radius one at time zero. Write $q$ for the fee at radius two. Our card reads $(60,q/2)$. Now append a point of radius two. What should the first entry become?
+
+The old requirement of $60$ still applies, and we must now cross the new strip of length $q$. That gives $60+q$. Alternatively, the new mark cannot be earlier than $q/2$, and we need another $q/2$ to leave its strip. That gives $q$. Keep the larger number. We have recovered the missing $60^\circ$.
+
+\question{What changes if the radius can be any real number?}
+
+Give each short interval of radii a letter. The point is still at its true radius; we never snap it to a grid. For letter $j$, let $p_j$ be a safe lower bound on its fee. For letters $j,a$, let $G_{ja}$ bound the required angle plus the two half fees from below. These are the same rectangle calculations as before.
+
+If the next letter is $j$, the new card is
+\[\boxed{v'_a=\max\{\underbrace{v_a+p_j}_{\text{an older point}},\quad
+\underbrace{v_j+G_{ja}}_{\text{the new point}}\}.}\]
+For a mark farther ahead, fees of future intervening points still have to be added to either bound. This common unpaid sum is what makes the two entries comparable. Equation (4) of \paper\ states the precise invariant.
+
+We do not know $j$, so we make a card for each choice. But compare two cards at the same step, say $(61,33)$ and $(63,33)$. Every continuation allowed by the second passes the weaker tests of the first. The update preserves this order. Keep just the first. Cards such as $(61,33)$ and $(60,34)$ must not be discarded on that comparison alone.
+
+A surviving card need not describe a real packing. The guarantee runs the other way: every real packing still has a card. If no cards remain, no packing was possible.
+
+\topic{06\quad THE FIRST SEARCH}{Why look forty steps ahead for twenty points?}
+Take the seventeen-blue case, and suppose no gold radius is below $0.30$. At price $18.8$, one turn through twenty marks lasts at most $378.8$ degrees. The mean step is at most $L=18.94$. This does \emph{not} say each step is short.
+
+\question{Can we start somewhere so that we never fall behind this average?}
+
+Imagine walking the marks over and over, alongside a clock that advances by $L$ per step. Plot the difference $t_i-iL$. Start at its highest point in one turn. The next turn repeats the plot, shifted down by $20L-T\ge0$. We can never go above our starting height. Resetting both clocks there gives $t_i\le iL$ for every future step.
+\begin{center}
+\begin{tikzpicture}[x=.86cm,y=.4cm,font=\small,draw=ink,text=ink]
+\draw[->] (-.5,0)--(12.8,0) node[right]{step};
+\draw[sea,dashed] (2,4)--(12,4);\draw[sea,dotted] (2,0)--(2,4) (7,0)--(7,3);
+\draw[thick] plot[mark=*,mark size=1.5pt] coordinates{(0,2)(1,1)(2,4)(3,2)(4,3)(5,1)(6,0)(7,3)(8,1)(9,2)(10,0)(11,-1)(12,2)};
+\node[above,sea] at (2,4){start};\node[above] at (7,4){one turn later};\node[left] at (0,3.5){$t_i-iL$};
+\end{tikzpicture}\par{\small A five-step illustration. The turn repeats one unit lower.}
+\end{center}
+Try every starting letter. At step $i$, reject a next letter whose card entry exceeds $iL$. The real packing, if it exists, can repeat forever from a suitable start. Our search does not even insist the letters repeat. Yet at length forty, counting the initial mark, it runs out of cards.
+
+The same test covers $K>20$: each extra point gives only $18.8$ extra degrees, less than the $18.94$ clock increment. For a smaller minimum radius $r$, every other radius is at least $1-r$ by the triangle inequality. This leaves a useful gap in the allowed radii. In two tests we also insert a ten-degree strip at the unique small point and add ten degrees to the allowance just once per turn.
+
+\begin{center}\begin{tabular}{lrrr}\toprule
+Minimum gold radius & Price & Clock step & Empty at\\\midrule
+At least $0.30$ &18.8&18.94&40\\
+$0.20$ to $0.30$ &17.8&19.39&69\\
+$0.15$ to $0.20$ &17.8&19.39&103\\\bottomrule\end{tabular}\end{center}
+So a gold point lies within $0.15$ of the origin. We found it without assuming the pattern had a center. If a point is exactly at the origin these three cases never applied; we have not assigned it an angle.
+
+\topic{07\quad THE SECOND SEARCH}{Which point should start the lap?}
+Remove the near-center point. Every remaining radius exceeds $0.85$. There are $k=K-1$ points and at most $k-18$ units of charge. If $k\ge21$, then
+\[360+16.95(k-18)\le19.57k.\]
+The same clock test on $[0.85,c]$ empties at length 117. Our original question now has just two cases:
+\begin{center}\begin{tabular}{rrrr}\toprule
+Blue & Set aside & Still to place & Charge allowed\\\midrule
+17&1&19&1\\16&1&20&2\\\bottomrule\end{tabular}\end{center}
+The first search let us choose a convenient start but never required the sequence to come home. Now we make the opposite trade. We choose a particular point, give up the clock test, and insist on returning to that point after exactly $k$ steps.
+
+\question{How do we find a useful starting point in a packing we have never seen?}
+
+Between $0.85$ and $1.152$, any pair needs at least $51.429^\circ$. Seven such gaps exceed $360^\circ$, so at most six points lie there. If all the others were at radii at least $1.8$, we would have thirteen points with one unit of charge, or fourteen with two, in the outer band. We already ruled that out on page 4.
+
+There must be a point between $1.152$ and $1.8$. Choose the smallest radius $x$ strictly above $1.152$ and call its point the \emph{anchor}. We win twice: the anchor is free of charge, and no radius is strictly between $1.152$ and $x$. When we try a short interval for $x$, we can omit the whole gap below its left endpoint.
+
+Give the anchor a special entry $e$ on the card. Start its entry at zero and update it like the others, but never choose it as an intermediate letter. After $k-1$ other marks the entry $v_e$ tells us how early we could get back. If every card says $v_e>360+P(k-18)$, we cannot close the lap.
+
+There is a catch. The first point after the anchor and the last point before it are almost a lap apart on paper. In the disk they might be trying to occupy the same spot.
+
+\topic{08\quad THE SEAM}{A single cut that works for everyone}
+Place two marks at $3^\circ$ and $358^\circ$. In the forward order they are $355^\circ$ apart. Across the cut they are just $5^\circ$ apart. If each needs a protective arc of half-width $4^\circ$, their arcs overlap. Neither comparison with the anchor alone need reveal this.
+
+We could remember the first several points until the end, but that would enlarge every card. Instead pick a band where we know how to give points arcs with disjoint interiors. For example, charged points can each take $10.5^\circ$ on either side since their pairwise gap exceeds $21^\circ$. In other cases a band of small radii works better. The anchor does not need an arc.
+
+\question{What if an arc straddles the anchor direction?}
+
+Keep the anchor at zero. Move only the boundary used for the arcs. If the last arc sticks out past $360$ by $z$, the first arc must leave room for that same $z$ at the start. Otherwise the two arcs would overlap on the circle.
+\begin{center}\input{seam}\end{center}
+The dashed boundaries are a turn apart. An arc centered at $\alpha_i$ with half-width $u_i$ fits between them exactly when
+\[\alpha_i\ge u_i+z,\qquad 360-\alpha_i\ge u_i-z.\]
+Every arc demands that $z$ be at least its right endpoint minus 360 and at most its left endpoint. Every lower demand is compatible with every upper demand by disjointness across the cut. For the impossible example above we would need $z\ge2$ and $z\le-1$ simultaneously.
+
+Choose the feasible shift closest to zero. If negative, reverse the direction of travel. Its size is at most the largest half-width. We have replaced many comparisons between pairs by a single shared number.
+
+Try ranges of shifts, say $8\le z\le12$. Use $u_i+8$ on departure and $u_i-12$ on return, retaining any stronger bounds we already had. Add the half fees as usual. Only the anchor row and column change. The card update stays exactly the same.
+
+\topic{09\quad THE EVIDENCE}{The last $0.074^\circ$}
+Try 29 intervals for the anchor radius. The first nineteen use two ranges of shifts each; the remaining ten use six each. That makes 98 searches. Each checks both the nineteen-point return and the twenty-point return.
+
+The closest comparison in the C++ replay occurs for $1.728\le x\le1.748$ and $8\le z\le12$. There are nineteen points including the anchor, and the price is $19.3$. After eighteen other marks the smallest surviving return bound is
+\[\underbrace{379.374^\circ}_{\text{required at least}}\quad >\quad
+\underbrace{360^\circ+19.3^\circ}_{\text{allowed at most}}.\]
+The excess is 74 integer units of one thousandth of a degree. It measures slack in a relaxed calculation, not the distance to a second-best packing. A surviving card need not even come from a placement of points.
+
+All 98 searches give strict contradictions for both counts. So there is no way to spend the gift from the missing blue disks. Eighteen blue points are necessary. Projecting them would make every gap strictly greater than $20^\circ$ if all centers had started inside $B$. That rules out a smaller wall. The picture on the first page attains the bound.
+
+\question{What would you check first?}
+
+\textit{The mathematics.} Read Lemma 4 in \paper\ for the gift, equations (2)--(5) for the cards, Lemma 5 for the clock, and Lemma 7 for the cut. A good test is to ask at each relaxation: could it accidentally discard a real packing?
+
+\textit{The arithmetic.} Appendix A specifies the grids, cosine bounds and rounding. The \href{https://github.com/wjinhui/packing37/releases/download/v1/packing37-v1.zip}{verification archive} includes a C++17 replay. From the extracted directory, run \texttt{sh replay.sh cpp} on Linux. The test compares the output with the recorded bounds, not with sampled packings.
+
+\textit{The trust boundary.} Lean checks the reduction to finite claims. Nine closed computations use native execution, so the final result also relies on compiled code running correctly. The C++ replay checks the same mathematics separately; Lean does not use its output. Neither program verifies this informal guide.
+
+\smallskip\hrule\smallskip
+{\small Companion to \emph{The Optimal Packing of 37 Equal Disks in a Circle}. AI systems assisted the discovery, verification and writing. Text and figures: \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}, wjinhui. \href{https://github.com/wjinhui/packing37}{Sources and updates}.}
+\end{document}

@@ -1,0 +1,498 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[margin=27mm,top=24mm,bottom=27mm]{geometry}
+\definecolor{ink}{HTML}{172F43}
+\definecolor{sea}{HTML}{147D83}
+\definecolor{sand}{HTML}{D69438}
+\usepackage[colorlinks,linkcolor=ink,citecolor=sea,urlcolor=sea,pdfusetitle]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\archive}{\texttt{packing37-v1.zip}}
+\title{The Optimal Packing of 37 Equal Disks in a Circle}
+\author{}
+\date{}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+The smallest disk containing 37 closed unit disks with pairwise disjoint
+interiors has radius $1+\csc(\pi/18)$. This proves the optimality of the
+curved hexagonal packing exhibited by Lubachevsky and Graham. More precisely,
+put $B=1/(2\sin(\pi/18))$. Among any 37 points of mutual distances at least
+one in $|z|\le B$, exactly 18 lie in $B-1/B\le |z|\le B$. We replace the
+outer points by a single bound on the sum of radial charges of the remaining
+points. Inserting intervals proportional to these charges into the angular
+order gives a finite search in which one vector retains separation bounds
+from an entire prefix. The proof is formalized in Lean, with the finite
+checks evaluated using native compilation.
+\end{abstract}
+
+\section{The result and the configuration}
+
+A hexagonal patch of the triangular lattice consists of a central point
+and $k$ rings of $6,12,\ldots,6k$ points, or $3k(k+1)+1$ points in all.
+For $k=3$ the six spokes can be bent so that the 18 outer centers form a
+regular polygon. Lubachevsky and Graham exhibited this 37-disk packing in
+1995~\cite[Fig.~2.1]{LG95}. Their curved hexagonal construction has ratio
+of container diameter to disk diameter $1+\csc(\pi/(6k))$
+\cite[Fig.~2.1 and Eq.~(3)]{LG}. For $k=2$ (19 disks), optimality was
+proved by Fodor~\cite{Fodor}. For $k=3$ the configuration was reported as
+the best found by search; see also~\cite[Fig.~5]{GLNO}. We give a matching
+lower bound over arbitrary packings.
+
+\begin{theorem}\label{thm:main}
+A closed disk of radius $R$ contains 37 closed unit disks with pairwise
+disjoint interiors if and only if
+\[
+ R\ge 1+\csc(\pi/18)=6.7587704831\ldots .
+\]
+\end{theorem}
+
+Halve all lengths. The centers now have mutual distances at least one and
+must have modulus at most $(R-1)/2$. Write
+\[
+ B=\frac1{2\sin 10^\circ}=1+2\cos20^\circ,\qquad C=B-1/B.
+\]
+The identity follows from the triple-angle formula for $\sin 10^\circ$.
+We prove the following more precise statement about the centers.
+
+\begin{theorem}[Shell count]\label{thm:shell}
+Among any 37 points of mutual distances at least one in $|z|\le B$,
+exactly 18 satisfy $C\le |z|\le B$.
+\end{theorem}
+
+The easy direction is that at most 18 points lie in the shell: they can be
+pushed radially to $|z|=B$, where each needs $20^\circ$. The difficulty is
+to rule out trading one or more shell points for extra points inside. We
+will allow the inner points to use the angular space released by the missing
+shell points in any proportions, regardless of where that space occurs.
+Even this relaxation is infeasible.
+
+\paragraph{Proof strategy.} Consider the first trade: 17 shell points leave
+20 inside, with just one shell point's worth of angular space to share.
+We price this allowance in degrees and insert the resulting intervals into
+the angular order. A search for low average spacing forces a point near
+the origin and leaves only two possible counts after its removal. We then
+ask a more restrictive question: starting at a specified point, can we
+return to it in exactly the prescribed number of steps? Neither search
+assumes a contact graph or rotational symmetry.
+
+\subsection*{Attainment}
+\noindent\begin{minipage}[c]{.46\linewidth}
+\centering\input{packing}
+\end{minipage}\hfill\begin{minipage}[c]{.51\linewidth}
+Let $q=e^{i\pi/9}$ and $w=q^3$. Take the origin $O$, the 18 points $Bq^j$
+for $0\le j<18$, and the six rotations by powers of $w$ of each of
+\[
+ A=1,\qquad D=1+q,\qquad E=w+q.
+\]
+The polar coordinates of these three representatives are
+\[
+\begin{array}{c@{\qquad}cc}
+ & \text{radius} & \text{angle}\\\midrule
+ A & 1 & 0^\circ\\
+ D & 2\cos10^\circ & 10^\circ\\
+ E & 2\cos20^\circ & 40^\circ .
+\end{array}
+\]
+The drawing shows disks of radius $1/2$; the outer 18 are shaded blue.
+\end{minipage}
+
+\medskip
+Within each orbit the shortest chord has length at least one. For two
+orbits it suffices to check the smallest angular difference. Among the three
+inner orbits these differences are attained by $(A,D)$, $(wA,E)$ and
+$(D,E)$, all at distance one. The outer orbit is more than one unit from
+the orbit of $A$ by radius alone. For $D$ use $Bq-D=q^2$, and for $E$ use
+$B-|E|=1$. This proves attainment.
+
+\section{Eliminating the shell points}\label{sec:budget}
+
+We adapt the radial projection, corner test and disjoint angular intervals
+of nor~\cite[Lemmas 2.1--2.3 and 2.6]{nor} for 15--18 and 20 disks. We do
+not use any smaller packing theorem.
+
+\begin{lemma}\label{lem:push}
+Moving a point $ru$, $|u|=1$, $C\le r\le B$, to $Bu$ does not decrease
+its distance to any other point $y$ of the packing. The distance strictly
+increases if $r<B$ and $|y|<B$.
+\end{lemma}
+\begin{proof}
+Since $|ru-y|^2\ge1$, we have
+\[
+ |Bu-y|^2-|ru-y|^2=(B-r)(B+r-2u\cdot y)
+ \ge \frac{B-r}{r}(Br-|y|^2+1).
+\]
+Use $Br\ge BC=B^2-1$.
+\end{proof}
+
+Apply the lemma successively. The projected shell points have angular
+separations at least $20^\circ$, so their number $m$ is at most 18. If all
+points originally had modulus strictly less than $B$, the first move of each
+pair of shell points would strictly increase their distance, giving $m<18$.
+Thus Theorem~\ref{thm:shell} implies the lower bound in Theorem~\ref{thm:main}.
+At equality the projected shell is a regular 18-gon.
+
+For positive radii $r,s$, let $g(r,s)$ be the minimum angular separation
+needed for distance one or more. Angles and time intervals below are in
+degrees, with the degree sign sometimes omitted. Set
+\[
+ g(r,s)=\begin{cases}
+ 360 & r+s<1,\\
+ 0 & |r-s|\ge1,\\
+ \arccos\big((r^2+s^2-1)/(2rs)\big)&\text{otherwise}.
+ \end{cases}
+\]
+The first case is impossible for distinct points; the value 360 also works
+for two visits to the same point one turn apart. For a fixed angle $\theta$,
+$r^2+s^2-2rs\cos\theta$ is separately convex in $r,s$. Thus the minimum of
+$g$ at the four corners of a rectangle of radii is a lower bound throughout:
+if a pair is feasible at an angle, some corner is feasible at that angle.
+
+Put
+\[
+ b=2.879390>B,\qquad c=2.532100>b-1/b>C,\qquad s_0=1.969620.
+\]
+The first two constants round the outer and inner shell radii upwards.
+The third is just above $2\cos10^\circ$: in the construction, $D$ fits
+halfway between neighboring shell directions. A shell point already
+occupies 10 degrees on each side. We charge an inner point only for the
+extra half-width it requires beyond those 10 degrees, capped at 10.
+\begin{center}\input{arcs}\end{center}
+Define the radial charge for $0\le r\le c$ by
+\[
+ f(r)=\begin{cases}
+ 0 & r<s_0,\\
+ \min\{1,\max\{0,g(b,r)/10-1\}\} & r\ge s_0 .
+ \end{cases}
+\]
+It is nondecreasing: on $[s_0,c]$ the cosine in the expression for $g(b,r)$
+decreases since $r^2<b^2-1$. The rational comparisons here and the numerical
+gap bounds below can be checked by Appendix~\ref{app:data}.
+
+\begin{lemma}[Angular budget]\label{lem:budget}
+If $m\le17$, the $K=37-m\ge20$ remaining points have radii satisfying
+\begin{equation}\label{eq:budget}
+ 0\le r_i\le c,\qquad \sum_{i=1}^K f(r_i)\le K-19.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On the circle of directions put an arc of half-width 10 at each projected
+shell point and an arc of half-width $10 f(r_i)$ at each remaining point
+with positive charge. These arcs have disjoint interiors. Indeed, moving
+a shell point out from $B$ to $b$ only increases its distance to an inner
+point: the derivative of the squared distance at radius $t\ge B$ is
+$2(t-r_i\cos\theta)>0$. Thus a mixed pair with $f(r_i)>0$ has angular
+separation at least $g(b,r_i)\ge10+10f(r_i)$. Two charged radii lie in
+$[s_0,c]$, where the four-corner test gives a gap of at least 20. Hence
+$20m+20\sum_i f(r_i)\le360$.
+\end{proof}
+
+For example, with 17 shell points the remaining 20 points together can
+spend only one unit of charge. From now on we discard the shell entirely.
+
+\section{An angular order with inserted intervals}\label{sec:order}
+
+There are now two budgets: 360 degrees and $K-19$ units of charge.
+At a price of $P$ degrees per unit, a full turn including charges can
+cost at most $360+P(K-19)$. It suffices to find one price for which every
+order costs more. We allow an additional fixed fee in two cases where
+at most one point can incur it.
+
+Consider $N$ unit-separated points of positive radius, with nonnegative
+fees $q_i$. We use $q_i=P f(r_i)+J\,\mathbf 1_{r_i\le0.30}$, where $J=0$
+except in two periodic searches. Increasing $P$ makes the separation bounds stronger for points
+of large radius, but also increases the available time per turn. We are
+free to choose a different $P$ in each case.
+
+Sort by angle, breaking ties arbitrarily. At angle $\theta_i$ insert an
+interval of length $q_i$ and mark its midpoint. In the resulting time
+coordinate the marks and period are
+\[
+ t_i=\theta_i+\sum_{h<i}q_h+q_i/2,\qquad T=360+\sum_i q_i.
+\]
+\begin{center}\input{timeline}\end{center}
+The interval between two marks contains half of each endpoint fee and all
+the intermediate fees. In particular, extending periodically by
+$t_{i+N}=t_i+T$, for \emph{every} $i<j$ we have
+\begin{equation}\label{eq:marks}
+ t_j-t_i\ge g(r_i,r_j)+(q_i+q_j)/2+\sum_{i<h<j}q_h.
+\end{equation}
+This includes crossings of the initial cut and returns to the same point,
+since in the latter case the angular advance is at least 360.
+
+\subsection{A vector of bounds for future marks}
+
+Why keep more than the last mark? For radii $1,2,1$ both adjacent
+angular gaps can individually vanish, but the two unit radii require
+at least $60^\circ$ between them. We keep the earliest possible time
+bound for each type of future point, rather than the list of past points.
+
+Cover the allowed radii by finitely many closed intervals, called letters.
+Assign each point a covering letter $a_i$, keeping its real radius. For each
+letter and pair of letters precompute lower bounds
+\begin{equation}\label{eq:edges}
+ p_{a_i}\le q_i,\qquad G_{a_i a_j}\le g(r_i,r_j)+(q_i+q_j)/2.
+\end{equation}
+A letter may occur arbitrarily often. Translate the times to make $t_0=0$.
+After processing the first $d$ letters, keep a vector $v$ with the property
+\begin{equation}\label{eq:invariant}
+ t_i\ge v_{a_i}+\sum_{d\le h<i}q_h\qquad (i\ge d).
+\end{equation}
+For $d=1$ take $v_a=G_{a_0 a}$. If the next letter is $j=a_d$, use
+\begin{equation}\label{eq:step}
+ v'_a=\max\{v_a+p_j,\ v_j+G_{ja}\}.
+\end{equation}
+Indeed, the old bound for each $i>d$ includes $q_d\ge p_j$, giving the first
+term. For the second, use $t_d\ge v_j$ and apply~\eqref{eq:marks} to $d,i$.
+Both terms leave the same sum of future fees in~\eqref{eq:invariant}.
+For example, after just two letters $b,j$, the bound for a third letter $a$
+is $\max\{G_{ba}+p_j,G_{bj}+G_{ja}\}$. The first term matters when the
+first and third radii are close but the middle radius is far from both:
+the two adjacent angular gaps may vanish while the nonadjacent one cannot.
+
+The \emph{frontier} is the list of vectors for the prefixes still under
+consideration. For each possible next letter, form successors and discard
+any vector $w$ for which another retained vector satisfies $v\le w$
+coordinatewise. Substitution of $v$ for $w$ preserves~\eqref{eq:invariant}
+and the update is monotone. Hence every realizable prefix remains covered
+by some retained vector, which need not itself come from a realizable prefix.
+
+\subsection{Excluding a period by a finite prefix}
+
+\begin{lemma}\label{lem:prefix}
+If $T\le NL$, the marks can be cyclically relabeled and translated so that
+$t_0=0$ and $t_i\le iL$ for all $i\ge0$.
+\end{lemma}
+\begin{proof}
+Start at a maximum of $t_j-jL$ over one period. Going forward a whole
+period adds $T-NL\le0$ to this expression.
+\end{proof}
+
+Store $v_a-dL$ instead of $v_a$ after $d$ marks. Initialize with all rows
+$G_{j,*}-L$, allow a next letter $j$ only if its stored coordinate is
+nonpositive, and subtract $L$ from every output of~\eqref{eq:step} applied
+to the stored row. A smaller row allows every choice allowed by a larger
+one. By the lemma, emptiness at \emph{any} finite depth rules out such a
+period, even if the depth exceeds the number of points.
+
+\section{Reducing to two counts}\label{sec:counts}
+
+Suppose $K\ge20$ unit-separated points satisfy~\eqref{eq:budget}. The first
+three rows of Table~\ref{tab:prefix} use $N=K$. The first covers a minimum
+radius at least $0.30$. If the minimum is in $[l,h]\subset[0.15,0.30]$,
+every other radius is at least $1-h$ by the triangle inequality. In rows 2
+and 3 the unique small point pays an extra $J=10$. In each row
+\[
+ T\le360+P(K-19)+J\le KL:
+\]
+it suffices to check $K=20$, since $L>P$.
+
+\begin{table}[ht]
+\centering\small
+\caption{Periodic searches. Length counts the initial mark. The last row is
+used after removing the point of smallest radius.}\label{tab:prefix}
+\begin{tabular}{clrrrrr}
+\toprule
+$N$ & Allowed radii & $P$ & $J$ & $L$ & Letters & Empty at length\\
+\midrule
+$\ge20$ & $[0.30,c]$ & 18.8 & 0 & 18.94 & 63 & 40\\
+$\ge20$ & $[0.20,0.30]\cup[0.70,c]$ & 17.8 & 10 & 19.39 & 54 & 69\\
+$\ge20$ & $[0.15,0.20]\cup[0.80,c]$ & 17.8 & 10 & 19.39 & 54 & 103\\
+$\ge21$ & $[0.85,c]$ & 16.95 & 0 & 19.57 & 73 & 117\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The first three empty frontiers force a point of radius less than $0.15$.
+Remove it, whether or not it is the origin. The remaining $k=K-1\ge19$
+points satisfy
+\begin{equation}\label{eq:remaining}
+ 0.85<r_i\le c,\qquad \sum_i f(r_i)\le k-18.
+\end{equation}
+If $k\ge21$, then $360+16.95(k-18)\le19.57k$ and the last row gives a
+contradiction. Thus $k=19$ or $20$.
+
+\begin{lemma}\label{lem:anchor}
+The least radius $x$ strictly above $1.152$ exists and is less than $1.8$.
+\end{lemma}
+\begin{proof}
+In $[0.85,1.152]$ the four-corner test gives a gap of at least $51.429$;
+since $7\cdot51.429>360$, at most six points lie there. If $x\ge1.8$, take
+$h=k-6\ge13$ points in $[1.8,c]$. Throughout this annulus the weighted edge
+calculation of Appendix~\ref{app:data} gives
+\[
+ g(r,s)+22.3\,(f(r)+f(s))/2\ge29.409.
+\]
+Sum over cyclically consecutive pairs of the chosen points. Each fee occurs
+once, so by~\eqref{eq:remaining}
+\[
+ 29.409h\le360+22.3(k-18)=360+22.3(h-12).
+\]
+But $13\cdot29.409=382.317>382.3$ and $29.409>22.3$.
+\end{proof}
+
+\section{Returning to an anchor}\label{sec:seam}
+
+The counts $k=19,20$ correspond to 17 and 16 shell points respectively.
+We no longer test just an average: the order must close after exactly
+$k$ steps. The choice of the least radius above $1.152$ also excludes
+all radii strictly between $1.152$ and $x$.
+
+Cut the circular order at a point of radius $x$ from Lemma~\ref{lem:anchor},
+the \emph{anchor}. If $x\in[l,h]$, the other points need only the ordinary
+letters covering $[0.85,1.152]\cup[l,c]$. Give the anchor its own letter
+$e=[l,h]$ and use $J=0$. Its fee vanishes since $h\le1.8<s_0$.
+
+Start with the single row $v_a=G_{ea}$ for ordinary $a$ and $v_e=0$.
+Advance by~\eqref{eq:step} without a shift or a prefix restriction, choosing
+only ordinary letters but always updating and comparing the $e$-coordinate.
+The invariant now applies up to the return to the anchor at time $T$;
+initially the bound for this return just says $T\ge\sum_i q_i$. Thus after
+$k-1$ advances some retained row must have $v_e\le T\le360+P(k-18)$.
+
+\subsection{Recovering constraints across the cut}
+
+A pair close together across the cut appears far apart in the linear order.
+To recover part of the lost information, choose a set of active ordinary
+letters and nonnegative half-widths satisfying
+\begin{equation}\label{eq:widths}
+ u_a+u_b\le g(r,s)\qquad(r\in a,\ s\in b;\ a,b\text{ active}),
+\end{equation}
+including $a=b$. Lift the angles to
+$0=\alpha_0\le\alpha_1\le\cdots\le\alpha_{k-1}\le\alpha_k=360$, with
+the anchor at both ends. Write $u_i=u_{a_i}$ for each point whose assigned
+letter is active.
+
+The arcs $[\alpha_i-u_i,\alpha_i+u_i]$ have disjoint interiors on the
+circle. We seek a common boundary $z$ so that all their lifts fit in
+$[z,360+z]$. This moves the boundary for the arcs, not the anchor.
+\begin{center}\input{seam}\end{center}
+\begin{lemma}\label{lem:offset}
+After possibly reflecting the packing there is a common $z$ between zero
+and the largest active half-width (zero for an empty set) such that every active point satisfies
+\[
+ \alpha_i\ge u_i+z,\qquad 360-\alpha_i\ge u_i-z.
+\]
+\end{lemma}
+\begin{proof}
+For any active $i,j$ we have $\alpha_i+360-\alpha_j\ge u_i+u_j$ by the
+angular separation, or by $2u_i\le360$ if $i=j$. Hence
+\[
+ \max_j\{u_j-(360-\alpha_j)\}\le\min_i\{\alpha_i-u_i\}.
+\]
+Choose the point of this interval nearest zero. Its absolute value is at
+most the largest width. If it is negative, reverse the list between the two
+anchor marks and replace each interior angle by $360-\alpha_i$, changing
+the sign of the offset. In particular a point at angle zero now has lifted
+angle 360. If there are no active points take $z=0$.
+\end{proof}
+
+For an offset interval $[v,w]$ containing $z$, strengthen just the directed
+edges incident to the anchor, for each active letter $a$:
+\begin{equation}\label{eq:seam}
+ G_{ea}\gets\max\{G_{ea},u_a+v+p_a/2\},\qquad
+ G_{ae}\gets\max\{G_{ae},u_a-w+p_a/2\}.
+\end{equation}
+The first bound holds from the initial anchor to each active mark, the
+second from that mark to the terminal anchor. Each includes half the mark's
+fee. Intervening fees are still counted by~\eqref{eq:step}.
+
+\subsection{The final comparisons}
+
+Starting at $1.152$, take 19 successive anchor bands of width $0.024$ to
+$1.608$, then ten of width $0.020$, truncating the last at $1.8$. The
+exception in Table~\ref{tab:anchor} replaces just one of the first 19 bands.
+The offset intervals are the consecutive pairs of listed cut values.
+
+\begin{table}[ht]
+\centering\small
+\caption{Anchor searches. $A,n$ specify the ordinary grid in
+Appendix~\ref{app:grids}.}\label{tab:anchor}
+\begin{tabular}{lrrrl}
+\toprule
+Anchor bands & $P$ & $A$ & $n$ & Offset cuts\\
+\midrule
+First 19 except $[1.368,1.392]$ & 18.4 & 21 & 23 & $0,5.5,10.5$\\
+$[1.368,1.392]$ & 17.6 & 24 & 27 & $0,5.5,10.5$\\
+Last 10 & 19.3 & 24 & 26 & $0,4,8,12,17,24,34$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each of the $19\cdot2+10\cdot6=98$ choices of band and offset interval,
+the checks give, for every retained row,
+\[
+ v_e>360+P\quad\text{after 18 advances},\qquad
+ v_e>360+2P\quad\text{after 19 advances}.
+\]
+The smallest excess in the C++ computation is $0.074$ degrees: the bound is
+$379.374$ against $379.3$ after 18 advances, with band $[1.728,1.748]$ and
+offset interval $[8,12]$. The two strict tests exclude $k=19,20$, respectively.
+This contradicts~\eqref{eq:remaining}, proving Theorem~\ref{thm:shell} and
+hence Theorem~\ref{thm:main}.\hfill$\square$
+
+\section{Verification}\label{sec:check}
+
+The verification archive \archive{} contains the Lean project and a separate
+C++17 implementation. Both generate the radial grids and angular tables from
+integers. The C++ program prints the prefix lengths and the least excess
+for each anchor band. The Lean proof uses only emptiness at the specified
+lengths and strict terminal comparisons, not the reported margins or any
+C++ output.
+
+In Lean and Mathlib 4.36.0 the two results are in the namespace
+\texttt{Packing37}. The first, \texttt{closed\_unit\_disks37\_iff}, uses
+closed-ball containment and disjoint open balls. The second,
+\texttt{packing37\_outer\_card}, gives the shell count. The kernel checks
+the construction and the reduction to \texttt{Fixed.ChecksValid}, including
+the rounding bounds, case coverage and pruning. The final theorems also
+depend on nine closed computations by \texttt{decide +native}: four periodic
+searches, three batches of anchor searches, and two annulus comparisons.
+These computations rely on the correctness of compiled execution.
+The file \texttt{Check.lean} prints the statements and axiom dependencies.
+
+\paragraph{Provenance.} AI systems were used to develop the proof, implement
+the checks, formalize the argument in Lean, and write the manuscript.
+
+\paragraph{Further reading.} An illustrated
+\href{https://github.com/wjinhui/packing37/releases/download/v1/companion.pdf}{companion}
+explains the search. The article and figures are licensed under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} (wjinhui).
+
+\newpage
+\appendix
+\input{grids}
+
+\begin{thebibliography}{9}
+\bibitem{LG95}
+B.~D. Lubachevsky and R.~L. Graham,
+\href{https://doi.org/10.1007/BFb0030845}{\emph{Dense packings of
+$3k(k+1)+1$ equal disks in a circle for $k=1,2,3,4$, and $5$}},
+in Computing and Combinatorics, LNCS \textbf{959}, Springer, 1995, 303--312.
+
+\bibitem{LG}
+B.~D. Lubachevsky and R.~L. Graham,
+\href{https://doi.org/10.1007/PL00009314}{\emph{Curved hexagonal packings
+of equal disks in a circle}}, Discrete Comput. Geom. \textbf{18} (1997),
+179--194. \href{https://arxiv.org/abs/math/0406098}{arXiv:math/0406098}.
+
+\bibitem{Fodor}
+F.~Fodor, \href{https://doi.org/10.1023/A:1005091317243}{\emph{The densest
+packing of 19 congruent circles in a circle}}, Geom. Dedicata \textbf{74}
+(1999), 139--145.
+
+\bibitem{GLNO}
+R.~L. Graham, B.~D. Lubachevsky, K.~J. Nurmela and P.~R.~J. \"Osterg\aa rd,
+\href{https://doi.org/10.1016/S0012-365X(97)00050-2}{\emph{Dense packings
+of congruent circles in a circle}}, Discrete Math. \textbf{181} (1998), 139--154.
+
+\bibitem{nor}
+\href{https://nor-blog.pages.dev/posts/2026-10-11-circle-in-circle-packing-15-20/}{nor},
+\href{https://nor-git.pages.dev/circle-packing/paper.pdf}{\emph{Equal circles
+in a circle: optimal radii for 15, 16, 17, 18, and 20 circles}}, online
+manuscript, October 2026.
+\href{https://github.com/norxornor/circle-packing/tree/fd228786cc5dd15a33971a8265eee0f802a91d66}{Supplement and source, 14 October revision}.
+\end{thebibliography}
+\end{document}

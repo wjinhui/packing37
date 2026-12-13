@@ -1,0 +1,10 @@
+\begin{tikzpicture}[x=.19cm,y=1cm,font=\small,text=ink,draw=ink]
+\draw[->] (-13,0)--(34,0);
+\foreach \x/\w/\col/\lab in {0/10/sea/shell,16/6/sand/inner}{
+  \filldraw[fill=\col!23,draw=\col] (\x-\w,-.11) rectangle (\x+\w,.11);
+  \fill[ink] (\x,0) circle(1.3pt) node[above=5pt]{\lab};
+}
+\draw[<->,>=stealth] (0,-.36)--node[below]{$10^\circ$}(10,-.36);
+\draw[<->,>=stealth] (10,-.36)--node[below]{$10f$}(16,-.36);
+\node[anchor=west,align=left] at (38,0) {directions\\(schematic)};
+\end{tikzpicture}

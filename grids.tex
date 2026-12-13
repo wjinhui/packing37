@@ -1,0 +1,157 @@
+\section{Reproducing the finite checks}\label{app:data}
+
+Here are all subdivision and rounding rules. In this appendix, store radii in
+units of $10^{-6}$ and angles in units of $10^{-3}$ degrees. Convert the data
+in the text and tables to these units before doing integer arithmetic. All
+intervals include both endpoints. Use exact integers; the C++ checker uses
+signed 128-bit intermediates for the cosine and distance tests, where
+64 bits would not suffice.
+
+\subsection{Angular lower bounds}
+Put $M=10^6$, $S=10^{15}$ and $\Pi=3141592653589794> S\pi$.
+For an integer $0\le d\le180000$ set
+\[
+ X=\left\lceil\frac{d\Pi}{180000\cdot4096}\right\rceil,\qquad
+ Y_0=S-\left\lceil\frac{X^2}{2S}\right\rceil,\qquad
+ Y_{i+1}=\begin{cases}
+ \lfloor 2Y_i^2/S\rfloor-S & (Y_i\ge0),\\
+ -S & (Y_i<0).
+ \end{cases}
+\]
+Then $D_d=Y_{12}$ satisfies $D_d/S\le\cos(d\pi/180000)$.
+Indeed, start with $\cos x\ge1-x^2/2$ and double the angle twelve times.
+Before each doubling the angle is at most $\pi/2$, so a nonnegative lower
+bound may be squared. The bound on $\pi$ follows, for example, from Machin's
+formula by taking 13 and 4 terms, respectively, of the alternating series for
+$\arctan(1/5)$ and $\arctan(1/239)$ in $16\arctan(1/5)-4\arctan(1/239)$.
+To check $B<b$, use $2b^2(1+D_{160000}/S)>1$ with $b$ in real units;
+$1+\cos160^\circ=2\sin^2 10^\circ$.
+
+For positive integer radii $x,y$, return $360000$ if $x+y<M$ and $0$ if
+$|x-y|\ge M$. Otherwise start with $(l,h)=(0,180001)$ and, while $h-l>1$,
+test $d=\lfloor(l+h)/2\rfloor$:
+\begin{equation}\label{eq:test}
+ (x^2+y^2-M^2)S\le 2xyD_d.
+\end{equation}
+Replace $l$ by $d$ on success and $h$ by $d$ otherwise. Return $l$ and call the
+result $H(x,y)$. Every successful test certifies that at this angle the
+squared distance is at most one in real units. Thus the returned value is a
+lower bound; no monotonicity of the rounded table is needed. For two bands,
+$H(I,J)$ denotes the minimum over their four endpoint pairs. For example,
+$H(I,I)=21335$ for $I=[1969620,2532100]$ and $H(I,I)=51446$ for
+$I=[850000,1152000]$. Only 20000 and 51429, respectively, are required.
+
+\newpage
+\subsection{Fees and edges}
+Write $s=1969620$, $c_*=2532100$, $b_*=2879390$. Subdivision of $[l,h]$
+into $n$ parts uses endpoints $l+\lfloor(h-l)i/n\rfloor$, $0\le i\le n$.
+For the table calculation only, subdivide each letter whose right endpoint
+exceeds $s$ into 32 pieces; otherwise use one piece. For a piece $I=[l,h]$
+use the fee
+\[
+ F(I)=J\,\mathbf 1_{h\le300000}+
+ \mathbf 1_{l\ge s}\left\lfloor
+ \frac{P\min\{10000,\max\{0,H(b_*,l)-10000\}\}}{10000}\right\rfloor .
+\]
+Here $P,J$ are in millidegrees. Take the minimum of $F(I)$ over pieces of
+letter $a$ for $p_a$, and use
+\[
+ G_{ab}=\min_{I\subset a,\,I'\subset b}
+ \left(H(I,I')+\left\lfloor\frac{F(I)+F(I')}{2}\right\rfloor\right),
+\]
+where only the indicated pieces enter the minimum. This keeps the angular
+bound and the fees local to the same pair of pieces. Monotonicity of $f$ and
+the corner test prove~\eqref{eq:edges}.
+
+\subsection{Radial grids}\label{app:grids}
+For readability, the endpoints in the following grid recipes are again in
+real units; the counts are integers. An entry $[l,h]:n$ means the subdivision
+above. The common final block $U_n$ has endpoints in integer units
+\[
+ s+\left\lfloor\frac{(c_*-s)i(4i+n)}{5n^2}\right\rfloor,
+ \qquad 0\le i\le n.
+\]
+For the weighted upper-annulus check use $[1.8,s_0]:5$ followed by $U_{28}$.
+For the four rows of Table~\ref{tab:prefix}, the initial blocks are respectively
+\[
+\begin{array}{ll}
+ [0.30,0.50]:6, & [0.50,0.95]:13,\\
+ {}[0.20,0.30]:4, & [0.70,0.95]:6,\\
+ {}[0.15,0.20]:4, & [0.80,0.95]:6,\\
+ {}[0.85,0.95]:5. &
+\end{array}
+\]
+Append the four blocks with successive endpoints
+$0.95,1.08,1.462,1.78,s_0$ and then $U_n$. The four counts and $n$ are
+$(6,9,6,4;19)$ for rows 1--3 and $(9,13,9,6;31)$ for row 4.
+
+For an anchor band with left endpoint $l$ and parameters $A,n$ from
+Table~\ref{tab:anchor}, take the following ordinary letters, followed by
+$U_n$:
+\[
+\begin{array}{ll}
+ [0.85,0.95]:\lceil3A/20\rceil, & [0.95,1.08]:\lfloor A/3\rfloor,\\
+ {}[1.08,1.152]:\lfloor A/6\rfloor, & [l,1.8]:\lceil1.4(1.8-l)A\rceil,\\
+ {}[1.8,s_0]:\lfloor A/4\rfloor. &
+\end{array}
+\]
+Append the anchor band as a separate terminal letter. All decimal constants
+are exact rationals.
+
+\subsection{Widths at the cut}
+In the first two rows of Table~\ref{tab:anchor}, activate the letters of
+$U_n$ and start each width at $10500$. In the last row activate the first
+three blocks, those covering $[0.85,1.152]$. For right endpoint $h$ in
+integer units, start the width at
+\[
+ \min\{34000,\ 62600-\lfloor33h/1000\rfloor,\ 74000-\lfloor45h/1000\rfloor\}.
+\]
+In grid order, decrease the initial width for each active letter $a$ to its
+minimum with $\lfloor H(a,a)/2\rfloor$ and with $H(a,b)-u_b$ for every
+earlier active $b$. Check that each result is nonnegative and at most the
+last cut value. This gives~\eqref{eq:widths}. Use $\lfloor p_a/2\rfloor$
+for both half-fees in~\eqref{eq:seam}. No seam adjustment is made for
+inactive letters.
+
+\newpage
+\subsection{Search drivers}
+In the pseudocode below, $G[j]$ is a row, a scalar added to a row acts on
+all its entries, and maxima of rows are coordinatewise. The operation
+\texttt{minimal} keeps one copy of each coordinatewise minimal row; any
+additional rows may also be kept. The sorted cutoff below
+can be used inside the loop over $j$.
+\begin{small}
+\begin{verbatim}
+advance(F, L):
+    out = empty list
+    for each ordinary letter j:
+        rows = { v in F : L == 0 or v[j] <= 0 }
+        X = { max(v + p[j], v[j] + G[j]) - L : v in rows }
+        append minimal(X) to out
+    return out
+
+for each periodic row with length d:       # all letters ordinary
+    F = { G[j] - L : j ordinary }
+    repeat d-1 times: F = advance(F, L)
+    assert F is empty
+
+for each anchor band and offset interval:
+    G = base table with the two directed seam updates
+    v = copy of G[e]; v[e] = 0
+    F = { v }
+    repeat 18 times: F = advance(F, 0)
+    assert v[e] > 360000 + P   for every v in F
+    F = advance(F, 0)
+    assert v[e] > 360000 + 2*P for every v in F
+\end{verbatim}
+\end{small}
+
+\paragraph{Optional acceleration for both searches.} Fix the next
+letter $j$ and scan eligible rows in increasing order of their $j$-coordinate.
+Once a successor $x$ has been produced, stop when the next input $v$ satisfies
+\[
+ v_j\ge\max_a\{x_a+L-G_{ja}\}.
+\]
+The second term of~\eqref{eq:step} alone makes every later successor at least
+$x$, even after subtracting $L$. This remains safe if $x$ is itself replaced
+by a smaller row. For unshifted rows set $L=0$.
