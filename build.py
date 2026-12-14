@@ -53,7 +53,7 @@ def artifact():
     return archive(files, VERSION + "/")
 
 
-def sources(author, url, checksum):
+def sources(url, checksum):
     tex = (PAPER / "main.tex").read_text()
     filename = rf"\texttt{{{VERSION}.zip}}"
     label = filename
@@ -64,10 +64,9 @@ def sources(author, url, checksum):
             )
         label = rf"\href{{{url}}}{{{label}}}"
     label += rf" (SHA-256 prefix \texttt{{{checksum[:16]}}})"
-    for key, value in [(r"\author{}", rf"\author{{{author}}}"), (filename, label)]:
-        if tex.count(key) != 1:
-            raise ValueError(f"Expected one occurrence of {key}")
-        tex = tex.replace(key, value)
+    if tex.count(filename) != 1:
+        raise ValueError(f"Expected one occurrence of {filename}")
+    tex = tex.replace(filename, label)
     # Inline the TikZ figures and appendix: the public ZIP has one entry point.
     for name in ("packing", "timeline", "arcs", "seam", "grids"):
         key = rf"\input{{{name}}}"
@@ -153,16 +152,15 @@ Lean 4.36.0 proof of the exact optimal radius for 37 equal disks in a circular c
 
 ## 由投稿人据实补全
 
-- ORCID、贡献者及引文顺序；论文署名应一致。核对上方模型标识；Claude Code 是运行环境，不是模型名称。
+- 核对当前账号 ORCID；平台提交者 Jinhui Wang；论文首页另列两个模型。核对上方模型标识；Claude Code 是运行环境，不是模型名称。
 - Human understanding: `all` / `some` / `none`。按实际核读的论文内容选择；阅读导读不等于核读完整证明。若选 `some`，在上述来源说明中具体补上人工已核读并理解的部分和范围。
-- 论文许可、权利和各项确认。普通归档链接放在 Comments，非指定平台无需填 Formalizations。
+- 论文许可 CC BY 4.0；核对权利和各项确认。普通归档链接放在 Comments，非指定平台无需填 Formalizations。
 - 核对复验包 SHA-256：`{checksum}`。
 """.encode()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--author", default="", help="TeX for the human byline")
     parser.add_argument("--url", default=URL, help="Version-specific artifact URL")
     parser.add_argument("--out", type=Path, default=PAPER / "dist")
     parser.add_argument(
@@ -173,7 +171,7 @@ def main():
     args = parser.parse_args()
     proof = artifact()
     checksum = digest(proof)
-    tex = sources(args.author, args.url, checksum)
+    tex = sources(args.url, checksum)
     upload = archive({"main.tex": tex.encode()})
     with TemporaryDirectory() as tmp:
         pdf = compile_zip(upload, Path(tmp))
@@ -208,8 +206,8 @@ def main():
         print(dest, len(data), digest(data))
     if not args.replay:
         print("Compiled both articles. Use --replay to recompute Lean and C++.")
-    if not args.author or not args.url:
-        print("Local preview: human byline or public artifact URL not supplied.")
+    if not args.url:
+        print("Local preview: public artifact URL not supplied.")
 
 
 if __name__ == "__main__":
